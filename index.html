@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asistentes de WhatsApp con IA para negocios · Jhon Avila</title>
+  <meta name="description" content="Un asistente con inteligencia artificial que atiende a tus clientes por WhatsApp, responde preguntas y toma pedidos. Funcionando en 7 días, con precio fijo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f8f5;
+      --surface: #ffffff;
+      --ink: #12211a;
+      --muted: #56665d;
+      --line: #e3e8e4;
+      --green: #128c4a;
+      --green-dark: #0b6b37;
+      --green-soft: #e3f6ea;
+      --chat-bg: #efe7dd;
+      --bubble-in: #ffffff;
+      --bubble-out: #d9fdd3;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(18, 33, 26, 0.10);
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(247, 248, 245, 0.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+    .logo span { width: 34px; height: 34px; border-radius: 10px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 17px; }
+    nav ul { display: flex; gap: 22px; list-style: none; padding: 0; font-size: 14px; color: var(--muted); }
+    nav ul a { text-decoration: none; }
+    nav ul a:hover { color: var(--ink); }
+
+    .button { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: #fff; text-decoration: none; padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15px; border: 1px solid var(--green); }
+    .button:hover { background: var(--green-dark); }
+    .button--ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .button--ghost:hover { background: var(--surface); }
+    .button--small { padding: 9px 16px; font-size: 14px; }
+
+    .hero { padding: 72px 0 56px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+    .eyebrow { display: inline-block; background: var(--green-soft); color: var(--green-dark); font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
+    h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 800; }
+    h1 em { font-style: normal; color: var(--green); }
+    .lead { font-size: 19px; color: var(--muted); margin: 20px 0 28px; max-width: 540px; }
+    .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero__note { margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+    .phone { width: 330px; max-width: 100%; margin: 0 auto; background: #111; border-radius: 40px; padding: 12px; box-shadow: var(--shadow); }
+    .phone__screen { border-radius: 30px; overflow: hidden; background: var(--chat-bg); }
+    .phone__bar { background: #075e54; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+    .phone__avatar { width: 34px; height: 34px; border-radius: 50%; background: #25d366; display: grid; place-items: center; font-size: 17px; }
+    .phone__bar strong { display: block; font-size: 14px; }
+    .phone__bar small { font-size: 11px; opacity: 0.85; }
+    .phone__chat { padding: 14px 12px 18px; display: flex; flex-direction: column; gap: 8px; min-height: 420px; }
+    .msg { max-width: 82%; padding: 8px 11px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,0.08); }
+    .msg--in { background: var(--bubble-in); align-self: flex-start; border-top-left-radius: 2px; }
+    .msg--out { background: var(--bubble-out); align-self: flex-end; border-top-right-radius: 2px; }
+    .phone__caption { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+    section { padding: 72px 0; }
+    .section-title { font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.01em; line-height: 1.15; max-width: 720px; }
+    .section-lead { color: var(--muted); font-size: 17px; margin-top: 12px; max-width: 680px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .card h3 { font-size: 18px; margin: 10px 0 6px; }
+    .card p { color: var(--muted); font-size: 15px; }
+    .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--green-soft); display: grid; place-items: center; font-size: 22px; }
+
+    .pains { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .pains .card { background: var(--bg); }
+
+    .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px; margin-top: 32px; }
+    .feature { display: flex; gap: 14px; align-items: flex-start; }
+    .feature b { display: block; margin-bottom: 2px; }
+    .feature span { color: var(--muted); font-size: 15px; }
+    .check { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 14px; margin-top: 2px; }
+
+    .steps { counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 36px; }
+    .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; position: relative; }
+    .step::before { counter-increment: step; content: counter(step); width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; margin-bottom: 12px; }
+    .step h3 { font-size: 16px; margin-bottom: 4px; }
+    .step p { color: var(--muted); font-size: 14px; }
+    .step small { display: block; margin-top: 10px; font-weight: 600; color: var(--green-dark); font-size: 13px; }
+
+    .plans { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .plan { display: flex; flex-direction: column; background: var(--bg); }
+    .plan--featured { border: 2px solid var(--green); background: var(--surface); box-shadow: var(--shadow); position: relative; }
+    .plan__badge { position: absolute; top: -12px; left: 24px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .plan h3 { font-size: 20px; }
+    .plan__for { color: var(--muted); font-size: 14px; min-height: 42px; }
+    .price { margin: 16px 0 4px; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+    .price small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .monthly { font-size: 14px; color: var(--green-dark); font-weight: 600; margin-bottom: 18px; }
+    .plan ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; margin-bottom: 22px; flex: 1; }
+    .plan li::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 8px; }
+    .plan .button { justify-content: center; }
+    .costs-note { margin-top: 22px; font-size: 14px; color: var(--muted); max-width: 760px; }
+
+    .demos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 36px; }
+    .demo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .demo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); background: #fff; }
+    .demo div { padding: 20px 22px 22px; }
+    .demo h3 { font-size: 17px; margin-bottom: 6px; }
+    .demo p { color: var(--muted); font-size: 14.5px; margin-bottom: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tags span { font-size: 12px; background: var(--bg); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; color: var(--muted); }
+
+    .faq { max-width: 820px; margin-top: 30px; display: flex; flex-direction: column; gap: 10px; }
+    details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+    summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::after { content: "+"; color: var(--green); font-size: 20px; line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details p { color: var(--muted); margin-top: 10px; font-size: 15px; }
+
+    .cta { background: var(--ink); color: #fff; border-radius: 28px; padding: 56px 40px; text-align: center; }
+    .cta h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; }
+    .cta p { color: #b9c6bf; margin: 14px auto 26px; max-width: 560px; font-size: 17px; }
+    .cta .hero__actions { justify-content: center; }
+    .cta .button--ghost { color: #fff; border-color: #3a4a42; }
+    .cta .button--ghost:hover { background: #1d2f26; }
+
+    footer { padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      nav ul { display: none; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .grid-3, .steps, .demos, .features { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      section { padding: 56px 0; }
+      .cta { padding: 44px 22px; }
+    }
+    @media (max-width: 560px) {
+      .steps { grid-template-columns: 1fr; }
+      .hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="logo" href="#"><span>💬</span> Jhon Avila · Asistentes con IA</a>
+      <ul>
+        <li><a href="#que-hace">Qué hace</a></li>
+        <li><a href="#como">Cómo funciona</a></li>
+        <li><a href="#planes">Planes</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+      </ul>
+      <a class="button button--small" href="https://wa.me/593963982491?text=Hola%20Jhon%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20asistente%20de%20WhatsApp%20para%20mi%20negocio">Escríbeme por WhatsApp</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Para restaurantes, tiendas y negocios de servicios</span>
+        <h1>Tu negocio responde por WhatsApp <em>las 24 horas</em>, con inteligencia artificial.</h1>
+        <p class="lead">Un asistente que contesta preguntas, muestra tus productos y toma pedidos por ti, con la información real de tu negocio. Funcionando en 7 días y con precio fijo.</p>
+        <div class="hero__actions">
+          <a class="button" href="https://wa.me/593963982491?text=Hola%20Jhon%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20asistente%20de%20WhatsApp%20para%20mi%20negocio">Quiero mi asistente</a>
+          <a class="button button--ghost" href="#proyectos">Ver proyectos reales</a>
+        </div>
+        <p class="hero__note">Usa la API oficial de WhatsApp Business de Meta, no aplicaciones piratas que ponen en riesgo tu número.</p>
+      </div>
+
+      <div>
+        <div class="phone" role="img" aria-label="Ejemplo de conversación con el asistente en WhatsApp">
+          <div class="phone__screen">
+            <div class="phone__bar">
+              <div class="phone__avatar">🔥</div>
+              <div><strong>Brasa &amp; Leña</strong><small>en línea · asistente</small></div>
+            </div>
+            <div class="phone__chat">
+              <div class="msg msg--out">Hola, ¿qué platos vegetarianos tienen?</div>
+              <div class="msg msg--in">¡Hola! 😊 Tenemos ensalada de quinua ($7,50), llapingachos sin chorizo ($9,00) y maduro con queso ($3,50). ¿Te provoca alguno?</div>
+              <div class="msg msg--out">Quiero 2 llapingachos y una limonada</div>
+              <div class="msg msg--in">Listo: 2 × Llapingachos y 1 × Limonada natural. Total: <b>$20,50</b>. ¿A nombre de quién y a qué hora pasas a retirar?</div>
+              <div class="msg msg--out">Ana, a las 19:30</div>
+              <div class="msg msg--in">✅ Pedido #24 confirmado para Ana, retiro a las 19:30. ¡Gracias!</div>
+            </div>
+          </div>
+        </div>
+        <p class="phone__caption">Ejemplo con un restaurante de demostración</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="pains">
+    <div class="wrap">
+      <h2 class="section-title">Cada mensaje sin responder es un cliente que se va con la competencia.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon">⏰</div>
+          <h3>Te escriben fuera de horario</h3>
+          <p>Por la noche y el fin de semana llegan consultas que nadie contesta hasta el día siguiente.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔁</div>
+          <h3>Las mismas preguntas, todo el día</h3>
+          <p>Precios, horarios, ubicación, formas de pago. Respondes lo mismo cien veces en lugar de atender tu negocio.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📉</div>
+          <h3>Pedidos que se pierden</h3>
+          <p>Entre chats, audios y notas, un pedido mal tomado o con el total equivocado cuesta dinero y clientes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="que-hace">
+    <div class="wrap">
+      <h2 class="section-title">Qué hace tu asistente</h2>
+      <p class="section-lead">Lo configuro con la información de tu negocio: productos, precios, horarios y políticas. Responde con eso y con nada inventado.</p>
+      <div class="features">
+        <div class="feature"><div class="check">✓</div><div><b>Responde preguntas frecuentes</b><span>Horarios, ubicación, precios, formas de pago, envíos o reservas, en un lenguaje natural y amable.</span></div></div>
+        <div class="feature"><div class="check">✓</div><div><b>Muestra tu catálogo o menú</b><span>Recomienda productos según lo que pide el cliente: vegetariano, sin gluten, por presupuesto.</span></div></div>
+        <div class="feature"><div class="check">✓</div><div><b>Toma pedidos paso a paso</b><span>Agrega, quita y confirma productos. Los totales los calcula el sistema, así que nunca se equivoca con el dinero.</span></div></div>
+        <div class="feature"><div class="check">✓</div><div><b>Te pasa lo importante</b><span>Quejas, cobros o casos especiales se marcan para que una persona de tu equipo los atienda.</span></div></div>
+        <div class="feature"><div class="check">✓</div><div><b>Habla el idioma del cliente</b><span>Si te escriben en inglés, responde en inglés. Ideal para negocios con turistas.</span></div></div>
+        <div class="feature"><div class="check">✓</div><div><b>Panel para tu equipo</b><span>Ves los pedidos confirmados en un solo lugar y puedes exportarlos a Excel.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como">
+    <div class="wrap">
+      <h2 class="section-title">Funcionando en 7 días</h2>
+      <p class="section-lead">Tú me cuentas cómo funciona tu negocio; yo me encargo de la parte técnica.</p>
+      <div class="steps">
+        <div class="step"><h3>Conversamos</h3><p>Una llamada de 20 minutos para entender tu negocio y qué quieres que haga el asistente.</p><small>Día 1</small></div>
+        <div class="step"><h3>Cargo tu información</h3><p>Productos, precios, horarios y respuestas, con el tono de tu marca.</p><small>Días 2–4</small></div>
+        <div class="step"><h3>Lo pruebas</h3><p>Le escribes como si fueras cliente y ajustamos todo lo que quieras antes de activarlo.</p><small>Días 5–6</small></div>
+        <div class="step"><h3>Lo activamos</h3><p>Lo conecto a tu WhatsApp Business y queda atendiendo a tus clientes.</p><small>Día 7</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planes" class="plans">
+    <div class="wrap">
+      <h2 class="section-title">Planes con precio fijo</h2>
+      <p class="section-lead">Un pago para dejarlo funcionando y una mensualidad para mantenerlo al día: cambios de precios o productos, ajustes y soporte.</p>
+      <div class="grid-3">
+        <div class="card plan">
+          <h3>Responde</h3>
+          <p class="plan__for">Para negocios que quieren dejar de contestar lo mismo todo el día.</p>
+          <div class="price">$150 <small>pago único</small></div>
+          <p class="monthly">+ $20 al mes de mantenimiento</p>
+          <ul>
+            <li>Preguntas frecuentes de tu negocio</li>
+            <li>Horarios, ubicación y formas de pago</li>
+            <li>Catálogo o menú con precios</li>
+            <li>Aviso cuando un cliente necesita a una persona</li>
+            <li>Conexión a tu WhatsApp Business</li>
+          </ul>
+          <a class="button button--ghost" href="#contacto">Elegir Responde</a>
+        </div>
+        <div class="card plan plan--featured">
+          <span class="plan__badge">Recomendado</span>
+          <h3>Vende</h3>
+          <p class="plan__for">Para restaurantes y tiendas que reciben pedidos por WhatsApp.</p>
+          <div class="price">$300 <small>pago único</small></div>
+          <p class="monthly">+ $35 al mes de mantenimiento</p>
+          <ul>
+            <li>Todo lo del plan Responde</li>
+            <li>Toma de pedidos con total automático</li>
+            <li>Confirmación con nombre y hora de retiro</li>
+            <li>Panel de pedidos para tu equipo</li>
+            <li>Exportación a Excel</li>
+          </ul>
+          <a class="button" href="#contacto">Elegir Vende</a>
+        </div>
+        <div class="card plan">
+          <h3>A medida</h3>
+          <p class="plan__for">Para conectar el asistente con tus herramientas o procesos.</p>
+          <div class="price">Cotización</div>
+          <p class="monthly">Según lo que necesites</p>
+          <ul>
+            <li>Integración con Google Sheets, tu CRM o tu sistema</li>
+            <li>Clasificación automática de mensajes y correos</li>
+            <li>Respuestas sugeridas que tu equipo aprueba</li>
+            <li>Varios canales: WhatsApp, web y correo</li>
+          </ul>
+          <a class="button button--ghost" href="#contacto">Pedir cotización</a>
+        </div>
+      </div>
+      <p class="costs-note">Precios en dólares. Aparte, Meta cobra por las conversaciones de WhatsApp Business y el servicio de inteligencia artificial cobra por uso; para un negocio pequeño suelen ser pocos dólares al mes. Te los explico con números antes de empezar, y se pagan directamente desde tu cuenta.</p>
+    </div>
+  </section>
+
+  <section id="proyectos">
+    <div class="wrap">
+      <h2 class="section-title">Proyectos reales que puedes revisar</h2>
+      <p class="section-lead">Todo el código es público: puedes ver cómo está hecho y cómo se prueba.</p>
+      <div class="demos">
+        <article class="demo">
+          <img src="assets/demo-pedidos.png" alt="Chat de pedidos de un restaurante con el pedido y el total a la derecha" loading="lazy">
+          <div>
+            <h3>Asistente de pedidos para restaurantes</h3>
+            <p>Atiende por WhatsApp y por la web: responde sobre el menú, recomienda platos y toma pedidos con el total calculado por el sistema.</p>
+            <div class="tags"><span>WhatsApp Cloud API</span><span>Inteligencia artificial</span><span>Pedidos</span></div>
+            <a class="button button--ghost button--small" href="https://github.com/jhon-avila135/restaurant-ai-assistant">Ver el proyecto</a>
+          </div>
+        </article>
+        <article class="demo">
+          <img src="assets/demo-bandeja.png" alt="Panel con mensajes de clientes clasificados por urgencia y una respuesta sugerida" loading="lazy">
+          <div>
+            <h3>Bandeja de mensajes inteligente</h3>
+            <p>Clasifica los mensajes de tus clientes, marca los urgentes, detecta posibles ventas y prepara respuestas que tu equipo aprueba.</p>
+            <div class="tags"><span>Atención al cliente</span><span>Automatización</span><span>Panel</span></div>
+            <a class="button button--ghost button--small" href="https://github.com/jhon-avila135/ai-inbox-triage">Ver el proyecto</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="preguntas">
+    <div class="wrap">
+      <h2 class="section-title">Preguntas frecuentes</h2>
+      <div class="faq">
+        <details>
+          <summary>¿Necesito tener WhatsApp Business?</summary>
+          <p>Sí. Se usa la API oficial de WhatsApp Business de Meta. Si aún no la tienes, te acompaño a crear la cuenta y verificar tu número; es un trámite de Meta y suele tomar pocos días.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa si el asistente no sabe responder algo?</summary>
+          <p>No inventa: le dice al cliente que una persona del equipo le va a responder, y el caso queda marcado para que lo atiendas tú.</p>
+        </details>
+        <details>
+          <summary>¿Puede equivocarse con los precios?</summary>
+          <p>Los precios y totales no los calcula la inteligencia artificial: salen de tu lista de productos y los suma el sistema. La IA solo conversa con el cliente.</p>
+        </details>
+        <details>
+          <summary>¿Puedo cambiar productos o precios después?</summary>
+          <p>Sí. Con la mensualidad, me envías los cambios y quedan actualizados el mismo día o al siguiente.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta usarlo cada mes, además del plan?</summary>
+          <p>Meta cobra por las conversaciones de WhatsApp Business y el servicio de IA cobra por uso. Para un negocio pequeño suelen ser pocos dólares al mes; antes de empezar te doy un estimado con tus números.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa con los datos de mis clientes?</summary>
+          <p>El asistente solo pide lo necesario para el pedido (por ejemplo, el nombre para el retiro). No pide datos de tarjetas ni direcciones, salvo que tu negocio los necesite y lo acordemos.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto">
+    <div class="wrap">
+      <div class="cta">
+        <h2>¿Lo probamos con tu negocio?</h2>
+        <p>Escríbeme por WhatsApp al +593 96 398 2491 y te cuento en 20 minutos cómo quedaría tu asistente, qué plan te conviene y cuánto costaría al mes.</p>
+        <div class="hero__actions">
+          <a class="button" href="https://wa.me/593963982491?text=Hola%20Jhon%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20asistente%20de%20WhatsApp%20para%20mi%20negocio">Escríbeme por WhatsApp</a>
+          <a class="button button--ghost" href="mailto:jhonavilat135@gmail.com?subject=Quiero%20un%20asistente%20de%20WhatsApp">Correo</a>
+          <a class="button button--ghost" href="https://www.linkedin.com/in/jhonavilat135/">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>Jhon Avila · Desarrollador de software · Quito, Ecuador</span>
+      <span><a href="https://github.com/jhon-avila135">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
